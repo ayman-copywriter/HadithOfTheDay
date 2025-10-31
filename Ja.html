@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Best Hadith of the Day</title>
+  <link href="https://fonts.googleapis.com/css?family=Cairo:700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css?family=Montserrat:600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-background: #101013;
+      --card-background: #18181d;
+      --text-color: #fafafa;
+      --secondary-color: #27ae60;
+      --glow: 0 0 18px #27ae60, 0 0 8px #fff6, 0 0 2px #444;
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background: var(--primary-background);
+      color: var(--text-color);
+      min-height: 100vh;
+      width: 100vw;
+      overflow-x: hidden;
+      font-family: 'Montserrat', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .hadith-card {
+      background: var(--card-background);
+      border-radius: 1.2rem;
+      box-shadow: 0 6px 32px #0009, 0 1.5px 0 #26c6da15;
+      padding: 3.3rem 2.1rem 2.6rem 2.1rem;
+      max-width: 650px;
+      width: 94vw;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .hadith-arabic {
+      font-family: 'Cairo', serif;
+      font-size: 2rem;
+      color: var(--secondary-color);
+      text-shadow: var(--glow);
+      margin-bottom: 1.5rem;
+      line-height: 2.3rem;
+      letter-spacing: 0.6px;
+      direction: rtl;
+      font-weight: 700;
+    }
+    .hadith-english {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.3rem;
+      color: #fafafa;
+      text-shadow: 0 0 15px #222b;
+      margin-bottom: 0.6rem;
+      line-height: 1.8rem;
+      font-weight: 600;
+      letter-spacing: 0.1px;
+    }
+    .hadith-ref {
+      color: #bbb;
+      font-size: 1rem;
+      opacity: 0.87;
+      margin-top: 1.35rem;
+      font-family: 'Montserrat', sans-serif;
+      letter-spacing: 0.03em;
+    }
+    @media (max-width: 480px) {
+      .hadith-card {
+        padding: 2rem 0.5rem 1.5rem 0.5rem;
+      }
+      .hadith-arabic {
+        font-size: 1.25rem;
+        line-height: 1.6rem;
+      }
+      .hadith-english {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="hadith-card">
+    <div id="hadith-arabic" class="hadith-arabic"></div>
+    <div id="hadith-english" class="hadith-english"></div>
+    <div id="hadith-ref" class="hadith-ref"></div>
+  </div>
+  <script>
+    // List of 100 hadiths for rotation; sources chosen for brevity
+    // For actual reference, use trusted resources for accuracy
+ 
+    const hadiths = [
+      {arabic:"إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ",english:"Actions are but by intention.",ref:"Bukhari 1"},
+      {arabic:"لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه",english:"None of you [truly] believes until he loves for his brother what he loves for himself.",ref:"Bukhari 13; Muslim 45"},
+      {arabic:"الدين النصيحة",english:"The religion is sincere advice.",ref:"Muslim 55"},
+      {arabic:"مَنْ لاَ يَرْحَمُ لاَ يُرْحَمُ",english:"He who does not show mercy will not be shown mercy.",ref:"Bukhari 6013"},
+      {arabic:"مَن سَلِمَ المُسلِمونَ مِن لِسانِهِ ويدِهِ",english:"The Muslim is the one from whose tongue and hand the Muslims are safe.",ref:"Bukhari 10; Muslim 40"},
+      {arabic:"إِنَّ اللَّهَ جَمِيلٌ يُحِبُّ الْجَمَالَ",english:"Indeed, Allah is beautiful and loves beauty.",ref:"Muslim 91"},
+      {arabic:"إِنَّ اللَّهَ يَقْبَلُ التَّوْبَةَ عَنْ عِبَادِهِ",english:"Indeed, Allah accepts repentance from His servants.",ref:"Quran 42:25"},
+      {arabic:"الدنيا سِجن المؤمن وجنة الكافر",english:"This world is a prison for the believer and a paradise for the disbeliever.",ref:"Muslim 2956"},
+      {arabic:"تبسمك في وجه أخيك صدقة",english:"Your smile for your brother is a charity.",ref:"Tirmidhi 1956"},
+      {arabic:"خيركم من تعلم القرآن وعلمه",english:"The best of you are those who learn the Quran and teach it.",ref:"Bukhari 5027"},
+      {arabic:"اليد العليا خير من اليد السفلى",english:"The upper hand (giving) is better than the lower hand (receiving).",ref:"Bukhari 1429"},
+      {arabic:"المسلم من سلم المسلمون من لسانه ويده",english:"A Muslim is one from whose tongue and hand Muslims are safe.",ref:"Bukhari 10"},
+      {arabic:"من لا يُؤَدِّ الأمانة ليس منا",english:"He who does not fulfill trusts has no faith.",ref:"Ahmad 12551"},
+      {arabic:"خير الناس أنفعهم للناس",english:"The best of people are those most beneficial to people.",ref:"Mu'jam al-Kabir 5787"},
+      {arabic:"من كان يؤمن بالله واليوم الآخر فليقل خيرا أو ليصمت",english:"Whoever believes in Allah and the Last Day should speak good or remain silent.",ref:"Bukhari 6018"},
+      {arabic:"يسروا ولا تعسروا",english:"Make things easy and do not make them difficult.",ref:"Bukhari 69"},
+      {arabic:"إن الله لا ينظر إلى صوركم وأموالكم ولكن ينظر إلى قلوبكم وأعمالكم",english:"Allah does not look at your appearance or wealth but at your hearts and actions.",ref:"Muslim 2564"},
+      {arabic:"الراحمون يرحمهم الرحمن",english:"The merciful are shown mercy by The Merciful.",ref:"Tirmidhi 1924"},
+      {arabic:"الدعاء هو العبادة",english:"Supplication is worship.",ref:"Tirmidhi 2969"},
+      {arabic:"الكلمة الطيبة صدقة",english:"A good word is a charity.",ref:"Bukhari 2989"},
+      {arabic:"من صمت نجا",english:"Whoever remains silent is saved.",ref:"Tirmidhi 2501"},
+      {arabic:"اتق الله حيثما كنت",english:"Fear Allah wherever you are.",ref:"Tirmidhi 1987"},
+      {arabic:"سددوا وقاربوا",english:"Aim for perfection and try to get close to it.",ref:"Bukhari 6463"},
+      {arabic:"إن من أحبكم إلي وأقربكم مني مجلسا أحاسنكم أخلاقا",english:"The dearest of you to me and the nearest to me on the Day of Resurrection will be those who are best in manners.",ref:"Tirmidhi 2018"},
+      {arabic:"من لا يشكر الناس لا يشكر الله",english:"He who does not thank people, does not thank Allah.",ref:"Abu Dawood 4811"},
+      {arabic:"أحب الأعمال إلى الله أدومها وإن قل",english:"The most beloved deeds to Allah are those that are continuous, even if small.",ref:"Bukhari 6464"},
+      {arabic:"من حسن إسلام المرء تركه ما لا يعنيه",english:"Part of the perfection of one's Islam is his leaving that which does not concern him.",ref:"Tirmidhi 2317"},
+      {arabic:"المؤمن للمؤمن كالبنيان يشد بعضه بعضا",english:"A believer to another believer is like a building whose different parts enforce each other.",ref:"Bukhari 2446"},
+      {arabic:"يسِّروا ولا تُعسِّروا وبشِّروا ولا تُنفِّروا",english:"Make things easy and do not make things difficult, give glad tidings and do not make people averse.",ref:"Bukhari 69"},
+      {arabic:"من استطاع منكم أن ينفع أخاه فليفعل",english:"If you can benefit your brother, then do so.",ref:"Muslim 2199"},
+      {arabic:"الحلال بين والحرام بين",english:"The lawful is clear and the unlawful is clear.",ref:"Bukhari 52"},
+      {arabic:"لا يغلبنكم الشيطان بمعاصي الله",english:"Do not let Satan overpower you by disobeying Allah.",ref:"Tirmidhi 3000"},
+      {arabic:"من كان يؤمن بالله واليوم الآخر فلا يؤذ جاره",english:"Whoever believes in Allah and the Last Day should not harm his neighbor.",ref:"Bukhari 6016"},
+      {arabic:"المسلم أخو المسلم لا يظلمه ولا يسلمه",english:"A Muslim is the brother of another Muslim, he does not oppress him nor does he fail him.",ref:"Bukhari 2442"},
+      {arabic:"الخلق عيال الله فأحبهم إلى الله أنفعهم لعياله",english:"The creation are Allah's dependents, and the most beloved are those who are most beneficial to His dependents.",ref:"Bayhaqi Shu`ab al-Iman 750"},
+      {arabic:"من لا يرحم لا يرحم",english:"He who does not show mercy will not receive mercy.",ref:"Muslim 2318"},
+      {arabic:"المهاجر من هجر ما نهى الله عنه",english:"The true emigrant is the one who abandons what Allah has forbidden.",ref:"Bukhari 10"},
+      {arabic:"إن الله رفيق يحب الرفق",english:"Allah is gentle and loves gentleness.",ref:"Bukhari 6927"},
+      {arabic:"أقرب ما يكون العبد من ربه وهو ساجد",english:"The closest that a servant comes to his Lord is when he is prostrating.",ref:"Muslim 482"},
+      {arabic:"من لا يرحم الناس لا يرحمه الله",english:"He who does not show mercy to the people, Allah will not show mercy to him.",ref:"Bukhari 6013"},
+      {arabic:"بين الرجل وبين الكفر ترك الصلاة",english:"Between a man and disbelief is abandoning the prayer.",ref:"Muslim 82"},
+      {arabic:"إن الله كتب الإحسان على كل شيء",english:"Allah has prescribed excellence for everything.",ref:"Muslim 1955"},
+      {arabic:"من دل على خير فله مثل أجر فاعله",english:"Whoever guides to something good has a reward similar to that of its doer.",ref:"Muslim 1893"},
+      {arabic:"ليس الشديد بالصرعة",english:"The strong man is not the one who overcomes others by his strength.",ref:"Bukhari 6114"},
+      {arabic:"المؤمن القوي خير وأحب إلى الله من المؤمن الضعيف",english:"The strong believer is better and more beloved to Allah than the weak believer.",ref:"Muslim 2664"},
+      {arabic:"من كان سهلاً هيناً حرمه الله على النار",english:"Whoever is easy-going, gentle and kind, Allah will forbid him from the Fire.",ref:"Tirmidhi 2488"},
+      {arabic:"اتقوا النار ولو بشق تمرة",english:"Fear the Fire, even if only by giving half a date (in charity).",ref:"Bukhari 1417"},
+      {arabic:"من صام رمضان إيماناً واحتساباً غفر له ما تقدم من ذنبه",english:"Whoever fasts Ramadan out of faith and seeking reward, his past sins will be forgiven.",ref:"Bukhari 2014"},
+      {arabic:"أقربكم مني مجلساً أحاسنكم أخلاقاً",english:"The closest to me in sitting are those with the best manners.",ref:"Tirmidhi 2018"},
+      {arabic:"اتبع السيئة الحسنة تمحها",english:"Follow a bad deed with a good one to erase it.",ref:"Tirmidhi 1987"},
+      {arabic:"إن الله يحب إذا عمل أحدكم عملاً أن يتقنه",english:"Allah loves that if any of you does a job, he does it perfectly.",ref:"Bayhaqi Shuab 5314"},
+      {arabic:"دع ما يريبك إلى ما لا يريبك",english:"Leave that which makes you doubt for that which does not make you doubt.",ref:"Tirmidhi 2518"},
+      {arabic:"من لا يستحيي من الناس لا يستحيي من الله",english:"He who feels no shame before people, feels no shame before Allah.",ref:"Mu'jam al-Awsat 8983"},
+      {arabic:"إن من أحبكم إليّ أحسنكم أخلاقاً",english:"The most beloved of you to me are those who have the best manners.",ref:"Bukhari 3559"},
+      {arabic:"الحياء لا يأتي إلا بخير",english:"Modesty brings nothing except good.",ref:"Bukhari 6117"},
+      {arabic:"من لا يرحم لا يُرحم",english:"He who does not show mercy will not be given mercy.",ref:"Bukhari 5997"},
+      {arabic:"إن الله يحب الرفق في الأمر كله",english:"Allah loves gentleness in all matters.",ref:"Bukhari 6528"},
+      {arabic:"ليس منا من لم يوقر كبيرنا ويرحم صغيرنا",english:"He is not from us who does not respect our elders or show mercy to our young.",ref:"Tirmidhi 1921"},
+      {arabic:"من سل سيفه على أخيه فعليه لعنة الله",english:"Whoever draws a sword against his brother, on him is the curse of Allah.",ref:"Abu Dawood 2654"},
+      {arabic:"إن الله يغفر الذنوب جميعا",english:"Allah forgives all sins.",ref:"Quran 39:53"},
+      {arabic:"الرفق لا يكون في شيء إلا زانه",english:"Gentleness is not found in anything except that it adorns it.",ref:"Muslim 2594"},
+      {arabic:"من ستر مسلماً ستره الله",english:"Whoever covers (the faults of) a Muslim, Allah will cover him.",ref:"Bukhari 2442"},
+      {arabic:"الدين المعاملة",english:"Religion is good treatment.",ref:"Bayhaqi Shu`ab al-Iman 9487"},
+      {arabic:"أفضل الصدقة سقي الماء",english:"The best charity is giving water to drink.",ref:"Ahmad 17189"},
+      {arabic:"الخلق الحسن يذيب الخطايا",english:"Good character melts away sins.",ref:"Mishkat 5087"},
+      {arabic:"ما نحل والد ولداً أفضل من أدب حسن",english:"A father gives his child nothing better than good manners.",ref:"Tirmidhi 1952"},
+      {arabic:"من حسن إسلام المرء قلة الكلام فيما لا يعنيه",english:"Part of the beauty of someone’s Islam is to leave what does not concern him.",ref:"Tirmidhi 2317"},
+      {arabic:"انصر أخاك ظالماً أو مظلوماً",english:"Help your brother, whether he is an oppressor or oppressed.",ref:"Bukhari 2444"},
+      {arabic:"من تطبب ولم يعلم منه طب فهو ضامن",english:"Whoever gives medical treatment when he is not qualified is responsible.",ref:"Abu Dawood 4586"},
+      {arabic:"الغش من الكبائر",english:"Deceit is a major sin.",ref:"Muslim 102"},
+      {arabic:"طهور إناء أحدكم إذا ولغ فيه الكلب أن يغسله سبع مرات",english:"The purification of a vessel belonging to one of you, if a dog licks it, is to wash it seven times.",ref:"Bukhari 172"},
+      {arabic:"الحياء شعبة من الإيمان",english:"Modesty is part of faith.",ref:"Muslim 35"},
+      {arabic:"من صلى الفجر فهو في ذمة الله",english:"Whoever prays Fajr is under the protection of Allah.",ref:"Muslim 657"},
+      {arabic:"من غشنا فليس منا",english:"Whoever cheats us is not one of us.",ref:"Muslim 102"},
+      {arabic:"من لا يشكر الناس لا يشكر الله",english:"He who does not thank the people has not thanked Allah.",ref:"Abu Dawood 4811"},
+      {arabic:"من ستر مسلماً ستره الله في الدنيا والآخرة",english:"Whoever covers a Muslim (fault), Allah will cover him in this world and the Hereafter.",ref:"Muslim 2580"},
+      {arabic:"اتق المحارم تكن أعبد الناس",english:"Avoid the forbidden, and you will be the most devout of people.",ref:"Tirmidhi 2305"},
+      {arabic:"عجباً لأمر المؤمن إن أمره كله له خير",english:"Wondrous are the affairs of the believer for there is good for him in every matter.",ref:"Muslim 2999"},
+      {arabic:"المرء مع من أحب",english:"A man will be with those whom he loves.",ref:"Bukhari 6168"},
+      {arabic:"ليس الشديد بالصرعة ولكن الشديد الذي يملك نفسه عند الغضب",english:"The strong person is not the one who throws his adversaries, but the one who controls himself at the time of anger.",ref:"Bukhari 6114"},
+      {arabic:"من أفطر يوماً من رمضان بغير عذر لم يقضه صيام الدهر",english:"Whoever breaks a fast in Ramadan without excuse cannot make up for that day even by fasting a lifetime.",ref:"Bukhari 1937"},
+      {arabic:"من قال سبحان الله وبحمده في يوم مائة مرة حطت خطاياه",english:"Whoever says: SubhanAllah wa bihamdihi a hundred times a day, his sins will be forgiven.",ref:"Bukhari 6405"},
+      {arabic:"من بني لله مسجداً بنى الله له بيتاً في الجنة",english:"Whoever builds a mosque for the sake of Allah, Allah will build for him a house in Paradise.",ref:"Bukhari 450"},
+      {arabic:"الصبر ضياء",english:"Patience is illumination.",ref:"Muslim 223"},
+      {arabic:"سؤالك الناس إياك ذل",english:"Asking people is humiliation for you.",ref:"Tirmidhi 2326"},
+      {arabic:"من توضأ فأحسن الوضوء خرجت خطاياه",english:"Whoever performs ablution well, his sins will leave from his body.",ref:"Muslim 244"},
+      {arabic:"بر الوالدين أفضل الأعمال",english:"Honoring parents is among the best deeds.",ref:"Bukhari 5971"},
+      {arabic:"طلب العلم فريضة على كل مسلم",english:"Seeking knowledge is obligatory upon every Muslim.",ref:"Ibn Majah 224"},
+      {arabic:"الجار أحق بسَقَبِه",english:"The neighbor has more right to his property.",ref:"Bukhari 2258"},
+      {arabic:"الذكر نور",english:"Remembrance (of Allah) is light.",ref:"Muslim 223"},
+      {arabic:"من توضأ فأحسن الوضوء غفر له ما تقدم من ذنبه",english:"Whoever performs ablution well, his past sins will be forgiven.",ref:"Bukhari 159"},
+      {arabic:"قل خيرا تغنم واسكت عن شر تسلم",english:"Speak good and you will gain, remain silent about evil and you will be safe.",ref:"Musnad Ahmad 173"},
+      {arabic:"الصلاة خير موضوع",english:"Prayer is the best of subjects.",ref:"Tabarani Mawdu‘at"},
+      {arabic:"من حسن إسلام المرء تركه ما لا يعنيه",english:"Part of the perfection of one's Islam is his leaving that which does not concern him.",ref:"Tirmidhi 2317"},
+      {arabic:"المؤمن مرآة المؤمن",english:"A believer is the mirror of his brother.",ref:"Abu Dawood 4918"},
+      {arabic:"البر حسن الخلق",english:"Righteousness is good character.",ref:"Muslim 2553"},
+      {arabic:"من لا يرحم لا يُرحم",english:"Who does not show mercy will not be shown mercy.",ref:"Muslim 2318"},
+      {arabic:"افضل الدعاء الحمد لله",english:"The best supplication is 'All praise is due to Allah'.",ref:"Ibn Majah 3801"},
+      {arabic:"من صلى علي مرة صلى الله عليه بها عشراً",english:"Whoever asks Allah to send blessings upon me once, Allah will send blessings upon him ten times.",ref:"Muslim 384"},
+      {arabic:"من لا يرحم الناس لا يرحمه الله",english:"He who does not show mercy to people, Allah will not show mercy to him.",ref:"Bukhari 6013"},
+      {arabic:"من دل على خير فله مثل أجر فاعله",english:"Whoever points to good has a reward like the one who did it.",ref:"Muslim 1893"},
+      {arabic:"من يستغفر الله يغفر له",english:"Whoever seeks forgiveness from Allah, He will forgive him.",ref:"Ahmad 25301"},
+      {arabic:"من أشار إلى أخيه بحديدة فإن الملائكة تلعنه",english:"Whoever points a weapon at his brother, the angels curse him.",ref:"Bukhari 7072"},
+      {arabic:"الراحمون يرحمهم الرحمن",english:"The merciful people are shown mercy by the Most Merciful.",ref:"Tirmidhi 1924"},
+      {arabic:"من كان في حاجة أخيه كان الله في حاجته",english:"Whoever fulfills the needs of his brother, Allah will fulfill his need.",ref:"Bukhari 2442"},
+      {arabic:"زر غباً تزد حباً",english:"Visit infrequently, and you will increase love.",ref:"Bayhaqi Shuab 143"},
+      {arabic:"إن الله يحب الرفق في الأمر كله",english:"Allah loves gentleness in all matters.",ref:"Bukhari 6528"},
+      {arabic:"وَاللَّهُ فِي عَوْنِ الْعَبْدِ مَا كَانَ الْعَبْدُ فِي عَوْنِ أَخِيهِ",english:"Allah helps the servant as long as the servant helps his brother.",ref:"Muslim 2699"},
+      {arabic:"المؤمنون تتكافأ دماؤهم",english:"The blood of believers is equal.",ref:"Abu Dawood 4530"},
+      {arabic:"لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه",english:"None of you truly believes until he loves for his brother what he loves for himself.",ref:"Bukhari 13; Muslim 45"},
+      {arabic:"النجوى من الشيطان",english:"Secret counsel is from Satan.",ref:"Bukhari 6265"},
+      {arabic:"المؤمن للمؤمن كالبنيان يشد بعضه بعضا",english:"A believer to another believer is like a building whose parts support each other.",ref:"Bukhari 2446"},
+      {arabic:"الرفق لا يكون في شيء إلا زانه",english:"Gentleness is not in anything except it beautifies it.",ref:"Muslim 2594"},
+      {arabic:"اتفاضل الناس بالتقوى",english:"Superiority of people is by piety.",ref:"Quran 49:13"},
+      {arabic:"من لا يشكر الناس لا يشكر الله",english:"He who does not thank people, does not thank Allah.",ref:"Abu Dawood 4811"},
+      {arabic:"القصد في النفقة",english:"Moderation in spending.",ref:"Bukhari 6463"},
+      {arabic:"اتق الله حيثما كنت",english:"Fear Allah wherever you are.",ref:"Tirmidhi 1987"},
+      {arabic:"يسروا ولا تعسروا",english:"Make things easy and do not make them difficult.",ref:"Bukhari 69"},
+      {arabic:"إن أفضل الذكر لا إله إلا الله",english:"The best remembrance is 'La ilaha illallah'.",ref:"Tirmidhi 3383"},
+      {arabic:"لا يزال لسانك رطباً من ذكر الله",english:"Let your tongue be moist with the remembrance of Allah.",ref:"Tirmidhi 3375"},
+      {arabic:"الصوم جنة",english:"Fasting is a shield.",ref:"Bukhari 1895"},
+      {arabic:"لا يدخل الجنة من كان في قلبه مثقال ذرة من كبر",english:"He who has in his heart the weight of a mustard seed of pride shall not enter Paradise.",ref:"Muslim 91"},
+      {arabic:"من سلك طريقا يلتمس فيه علما سهل الله له طريقا إلى الجنة",english:"Whoever follows a path to seek knowledge, Allah will make easy for him a path to Paradise.",ref:"Muslim 2699"},
+      {arabic:"إن لكل عمل شرة ولكل شرة فترة",english:"Every act has a peak and every peak is followed by a period of inactivity.",ref:"Ahmed 14791"},
+      {arabic:"الحياء لا يأتي إلا بخير",english:"Modesty brings nothing but good.",ref:"Bukhari 6117"},
+      {arabic:"من سلك طريقاً يلتمس فيه علماً سهل الله له به طريقاً إلى الجنة",english:"Whoever treads a path in search of knowledge, Allah will make easy for him a path to Paradise.",ref:"Muslim 2699"},
+      {arabic:"من حسن إسلام المرء تركه ما لا يعنيه",english:"Part of the perfection of one’s Islam is to leave that which does not concern him.",ref:"Tirmidhi 2317"},
+      {arabic:"لا تزول قدما عبد يوم القيامة حتى يُسأل عن أربع",english:"A person’s feet will not move on the Day of Resurrection until he is asked about four things.",ref:"Tirmidhi 2417"},
+      {arabic:"الكلمة الطيبة صدقة",english:"A good word is charity.",ref:"Bukhari 2989"},
+      {arabic:"إن الله يحب العبد التقي الغني الخفي",english:"Allah loves the pious, self-sufficient, and unostentatious slave.",ref:"Muslim 2965"},
+      {arabic:"اتق الله حيثما كنت",english:"Fear Allah wherever you may be.",ref:"Tirmidhi 1987"},
+      {arabic:"من لا يرحم لا يرحم",english:"Who does not show mercy will not receive mercy.",ref:"Bukhari 5997"},
+      {arabic:"الصدق يهدي إلى البر",english:"Truthfulness leads to righteousness.",ref:"Bukhari 6094"},
+      {arabic:"ما نقصت صدقة من مال",english:"Charity does not decrease wealth.",ref:"Muslim 2588"},
+      {arabic:"الدعاء مخ العبادة",english:"Supplication is the essence of worship.",ref:"Tirmidhi 3371"}
+    ];
+    // Show different hadith by the day of the year
+    function getTodaysHadith() {
+      const start = new Date(2024, 0, 1); // Jan 1st of current year
+      const today = new Date();
+      const daysSince = Math.floor((today - start) / (1000 * 60 * 60 * 24));
+      const index = daysSince % hadiths.length;
+      return hadiths[index];
+    }
+
+    function renderHadith() {
+      const hadith = getTodaysHadith();
+      document.getElementById('hadith-arabic').textContent = hadith.arabic;
+      document.getElementById('hadith-english').textContent = hadith.english;
+      document.getElementById('hadith-ref').textContent = hadith.ref;
+    }
+
+    renderHadith();
+  </script>
+</body>
+</html>
